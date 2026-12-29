@@ -24,8 +24,18 @@
 <script>
 (async () => {
   try {
-    const r = await fetch("pumpkin.json?t=" + Date.now(), {cache: "no-store"});
-    const d = await r.json();
+    let d;
+    try {
+      // GitHub API는 커밋 직후 바로 반영돼서 Pages 배포 지연이 없다
+      const r = await fetch(
+        "https://api.github.com/repos/magk54534-ship-it/magk54534-ship-it.github.io/contents/pumpkin.json?t=" + Date.now(),
+        {cache: "no-store", headers: {Accept: "application/vnd.github.raw+json"}});
+      if (!r.ok) throw new Error(r.status);
+      d = await r.json();
+    } catch (e) {
+      const r = await fetch("pumpkin.json?t=" + Date.now(), {cache: "no-store"});
+      d = await r.json();
+    }
     if (d.mc_address) {
       document.getElementById("fallback").innerHTML =
         '마크 접속 주소: <span class="addr"></span>';
